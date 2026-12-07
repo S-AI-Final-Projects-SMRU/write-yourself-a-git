@@ -3257,6 +3257,11 @@ And the command itself:
 
 *** Finding changes between index and worktree
 
+Failing invocations (=cmd_status_index_worktree=): running outside a Git
+repository or against missing/invalid repository state fails with a
+non-zero exit code, and opening a symlink to a directory in the worktree
+can fail on file read (@FIXME in source).
+
 #+begin_src python :tangle libwyag.py
   def cmd_status_index_worktree(repo, index):
       print("Changes not staged for commit:")
