@@ -2108,6 +2108,10 @@ stupid recursive function to collect refs and return them as a dict:
       return ret
 #+END_SRC
 
+State-transition contract (=cmd_show_ref=): reads repository references
+under =refs/= without modifying refs, index entries, or worktree files;
+failing with a non-zero exit code when invoked outside a repository.
+
 And, as usual, a subparser, a bridge, and a (recursive) worker function:
 
 #+BEGIN_SRC python :tangle libwyag.py
