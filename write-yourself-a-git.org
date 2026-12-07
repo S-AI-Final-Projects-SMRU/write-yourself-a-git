@@ -3782,6 +3782,11 @@ We make a tree from that last key (with the =README= blob and the
 =9352e52ff58fa9bf5a750f090af64c09fa6a3d93=.  That's our return value:
 the tree whose contents are the same as the index's.
 
+Quoted-argument / path preservation (=tree_from_index=): entry names and
+directory paths containing spaces or special characters pass directly as
+path strings without shell re-splitting; invalid or non-repository inputs
+fail with a non-zero exit status.
+
 Here's the actual function:
 
 #+begin_src python :tangle libwyag.py
