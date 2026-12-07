@@ -3206,6 +3206,12 @@ single dict (hashmap) with full paths as keys, so it's closer to the
 (flat) index associating paths to blobs.  Then we'll just compare
 them and output their differences.
 
+Environment-isolation contract (=tree_to_dict=): resolves tree objects
+within the target repository without relying on user/global Git config;
+deterministic tests use a temporary directory, local config, and stubbed
+external commands, and missing dependencies or non-repository paths fail
+with a non-zero exit code.
+
 First, a function to convert a tree (recursive, remember) to a (flat)
 dict.  And since trees are recursive, so the function itself is, again ---
 sorry about that :)
