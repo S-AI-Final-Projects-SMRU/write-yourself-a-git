@@ -1893,6 +1893,10 @@ the contents of a tree, recursively with the =-r= flag.  In recursive
 mode, it doesn't show subtrees, just final objects with their full
 paths.
 
+Argument boundary contract (=cmd_ls_tree=): requires a =tree= argument
+(with optional =-r= to recurse into sub-trees). Passing no =tree= argument
+or an invalid/nonexistent tree reference fails with a non-zero exit code.
+
 #+NAME: cmd-ls-tree
 #+BEGIN_SRC python :tangle libwyag.py
   argsp = argsubparsers.add_parser("ls-tree", help="Pretty-print a tree object.")
