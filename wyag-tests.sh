@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+
+REPO_DIR="$(pwd)"
 set -e
 
 function step() {
@@ -200,3 +202,12 @@ cmp file1 file2
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
+
+# R21-T008 focused status check
+R21_T008_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T008_TMP"' EXIT
+(cd "$R21_T008_TMP" && git init -q && git config user.name "Test" && git config user.email "test@example.com" && printf "alpha\n" > notes.txt && git add notes.txt && git commit -q -m "init" && printf "beta\n" >> notes.txt && "$REPO_DIR/wyag" status >/dev/null)
+if (cd "$R21_T008_TMP/.." && "$REPO_DIR/wyag" status >/dev/null 2>&1); then
+  echo "Expected wyag status outside repo to fail" >&2
+  exit 1
+fi
