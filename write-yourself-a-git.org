@@ -844,6 +844,15 @@ it matches.
 When all is done, we just call the correct constructor for that
 object's format.
 
+Regression note (=object_read=): =object_read= returns =None= when a loose
+object file is absent inside its prefix directory
+(=not os.path.isfile(path)=), validates that the declared header size
+matches the decompressed payload length (=size != len(raw)-y-1=), and
+rejects unknown object types. Inverting or removing the length check
+would either reject valid Git objects or accept corrupt/truncated
+payloads; =wyag-tests.sh= includes a focused regression check verifying
+both valid object reads and malformed-length rejection.
+
 #+BEGIN_SRC python :tangle libwyag.py
   def object_read(repo, sha):
       """Read object sha from Git repository repo.  Return a
@@ -861,7 +870,7 @@ object's format.
           x = raw.find(b' ')
           fmt = raw[0:x]
 
-          # Read and validate object size
+          # Read and validate object size against remaining payload bytes
           y = raw.find(b'\x00', x)
           size = int(raw[x:y].decode("ascii"))
           if size != len(raw)-y-1:
