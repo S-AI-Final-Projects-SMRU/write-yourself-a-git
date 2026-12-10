@@ -3257,6 +3257,13 @@ And the command itself:
 
 *** Finding changes between index and worktree
 
+Failing invocations (=cmd_status_index_worktree=): running outside a Git
+repository or against missing/invalid repository state fails with a
+non-zero exit code, and opening a symlink to a directory in the worktree
+can fail on file read (@FIXME in source).
+
+Diagnostic note (=cmd_status_index_worktree=): =wyag status= fails with a non-zero exit code outside a repository because =repo_find()= cannot locate a repository root, and it fails when reading an indexed path that has been replaced by a symlink to a directory because =open(full_path, "rb")= cannot read a directory as a file stream. Corrected invocation: =cd /path/to/repo && wyag status= succeeds (exit 0) and reports index/worktree changes without altering repository state.
+
 #+begin_src python :tangle libwyag.py
   def cmd_status_index_worktree(repo, index):
       print("Changes not staged for commit:")
