@@ -203,7 +203,7 @@ step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
 
-# R21-T008 focused status check
+step "R21-T008 focused status check"
 R21_T008_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T008_TMP"' EXIT
 (cd "$R21_T008_TMP" && git init -q && git config user.name "Test" && git config user.email "test@example.com" && printf "alpha\n" > notes.txt && git add notes.txt && git commit -q -m "init" && printf "beta\n" >> notes.txt && "$REPO_DIR/wyag" status >/dev/null)

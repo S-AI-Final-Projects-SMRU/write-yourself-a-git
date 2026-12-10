@@ -1,5 +1,5 @@
 {
-  "cases_run": 3,
+  "cases_run": 4,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -8,12 +8,33 @@
   },
   "comparison": {
     "git_status_short": "M  notes.txt\n M \"spaced worktree.txt\"\n",
-    "wyag_status_stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced worktree.txt\n\nUntracked files:\n"
+    "wyag_status_stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced worktree.txt\n\nUntracked files:\n",
+    "git_staged": [
+      "notes.txt"
+    ],
+    "wyag_staged": [
+      "notes.txt"
+    ],
+    "git_unstaged": [
+      "spaced worktree.txt"
+    ],
+    "wyag_unstaged": [
+      "spaced worktree.txt"
+    ],
+    "matches_git_status": true
   },
   "checks": {
+    "native_make_test": {
+      "cmd": [
+        "make",
+        "test"
+      ],
+      "returncode": 0,
+      "focused_test_recorded": true
+    },
     "wyag_status": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 0,
@@ -22,21 +43,21 @@
     },
     "outside_repo_fail": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 1,
       "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
     },
     "symlink_to_dir_fail": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 1,
       "stdout": "On branch master.\nChanges to be committed:\n\nChanges not staged for commit:\n",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1153, in cmd_status\n    cmd_status_index_worktree(repo, index)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1247, in cmd_status_index_worktree\n    with open(full_path, \"rb\") as fd:\n         ~~~~^^^^^^^^^^^^^^^^^\nIsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmpb3mw3vb8/symlink_repo/target.txt'\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1153, in cmd_status\n    cmd_status_index_worktree(repo, index)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 1247, in cmd_status_index_worktree\n    with open(full_path, \"rb\") as fd:\n         ~~~~^^^^^^^^^^^^^^^^^\nIsADirectoryError: [Errno 21] Is a directory: '<TMP>/symlink_repo/target.txt'\n"
     }
   },
   "state_unchanged": true,
