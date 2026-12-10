@@ -200,3 +200,34 @@ cmp file1 file2
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
+
+step "R21-T009 focused log check"
+R21_T009_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T009_TMP"' EXIT
+mkdir -p "$R21_T009_TMP/repo" "$R21_T009_TMP/outside"
+(
+  cd "$R21_T009_TMP/repo"
+  git init -q
+  git config user.name "Log Test"
+  git config user.email "log@example.com"
+  printf "alpha\n" > notes.txt
+  printf "space v1\n" > "spaced log entry.txt"
+  git add notes.txt "spaced log entry.txt"
+  git commit -q -m "base commit for log"
+  "$wyag" log > "$R21_T009_TMP/log_clean"
+  git log --format="%h: %s" > "$R21_T009_TMP/git_labels"
+  printf "alpha\nstaged\n" > notes.txt
+  git add notes.txt
+  printf "space unstaged\n" > "spaced log entry.txt"
+  "$wyag" log > "$R21_T009_TMP/log_dirty"
+  cmp "$R21_T009_TMP/log_clean" "$R21_T009_TMP/log_dirty"
+  grep -F "$(cat "$R21_T009_TMP/git_labels")" "$R21_T009_TMP/log_dirty" > /dev/null
+  if "$wyag" log nonexistent_ref_xyz > /dev/null 2>&1; then
+    echo "Expected wyag log on unknown ref to fail" >&2
+    exit 1
+  fi
+)
+if (cd "$R21_T009_TMP/outside" && "$wyag" log > /dev/null 2>&1); then
+  echo "Expected wyag log outside repo to fail" >&2
+  exit 1
+fi
