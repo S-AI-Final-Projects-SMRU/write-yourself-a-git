@@ -618,6 +618,11 @@ command, we're only going to need two more things:
 
    #+END_SRC
 
+Single responsibility (=cmd_init=): acts solely as the CLI bridge passing
+=args.path= to =repo_create= to initialize repository metadata without
+modifying index entries or commit refs; invalid targets fail with a
+non-zero exit code.
+
 2. We also need a "bridge" function that will read argument values
    from the object returned by argparse and call the actual
    function with correct values.
