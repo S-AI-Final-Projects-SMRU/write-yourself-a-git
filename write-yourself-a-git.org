@@ -3565,6 +3565,11 @@ already know.  Staging a file to a three-steps operation:
  3. create its entry,
  4. And of course, finally write the modified index back.
 
+Command contract (=cmd_add=): accepts one or more file paths inside the
+repository worktree, stages matching file contents into the index on
+success, and fails with a non-zero status if a path is missing or
+outside the worktree.
+
 First, the interface.  Nothing surprising, =wyag add PATH ...= where
 PATH is one or more file(s) to stage.  The bridge is as boring as can be.
 

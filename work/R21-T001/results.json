@@ -1,0 +1,51 @@
+{
+  "cases_run": 4,
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "notes.txt": "alpha\\nstaged change\\n (after initial commit of alpha\\n)",
+    "spaced file.txt": "beta\\nunstaged change\\n (after initial commit of beta\\n)",
+    "success_args": [
+      "./wyag",
+      "add",
+      "spaced file.txt"
+    ],
+    "missing_args": [
+      "./wyag",
+      "add",
+      "does-not-exist.txt"
+    ],
+    "outside_args": [
+      "./wyag",
+      "add",
+      "<tmp>/outside.txt"
+    ]
+  },
+  "expected": {
+    "native_tests_returncode": 0,
+    "success_returncode": 0,
+    "success_stdout": "",
+    "ls_files_stage": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 42e533ef1f3c82f8f68eb4c5d99307adcf6c12e6 0\tspaced file.txt\n",
+    "status_porcelain": "M  notes.txt\nA  \"spaced file.txt\"\n",
+    "missing_returncode_nonzero": true,
+    "outside_returncode_nonzero": true
+  },
+  "actual": {
+    "native_tests_returncode": 0,
+    "before_ls_files_stage_wyag": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n",
+    "before_ls_files_stage_git": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n",
+    "success_add_returncode": 0,
+    "success_add_stdout": "",
+    "after_ls_files_stage_wyag": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 42e533ef1f3c82f8f68eb4c5d99307adcf6c12e6 0\tspaced file.txt\n",
+    "after_ls_files_stage_git": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 42e533ef1f3c82f8f68eb4c5d99307adcf6c12e6 0\tspaced file.txt\n",
+    "after_status_wyag": "M  notes.txt\nA  \"spaced file.txt\"\n",
+    "after_status_git": "M  notes.txt\nA  \"spaced file.txt\"\n",
+    "missing_returncode": 1,
+    "outside_returncode": 1
+  },
+  "failures": []
+}

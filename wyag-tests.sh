@@ -197,6 +197,36 @@ cmp file1 file2
 
 
 
+step "add"
+cd left
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+"$wyag" add notes.txt > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+"$wyag" add "spaced file.txt" > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+git ls-files --stage > ../file1
+
+set +e
+"$wyag" add does-not-exist.txt > /dev/null 2>&1
+rc_missing=$?
+"$wyag" add /tmp/wyag-tests-outside-nonexistent.txt > /dev/null 2>&1
+rc_outside=$?
+set -e
+test "$rc_missing" -ne 0
+test "$rc_outside" -ne 0
+
+cd ../right
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt
+git add "spaced file.txt"
+git ls-files --stage > ../file2
+cd ..
+cmp file1 file2
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
