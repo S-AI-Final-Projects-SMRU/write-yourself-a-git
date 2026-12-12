@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+
+REPO_DIR="$(pwd)"
 set -e
 
 function step() {
@@ -250,7 +252,9 @@ step "HUGE SUCCESS"
 
 step "R21-T009 focused log check"
 R21_T009_TMP="$(mktemp -d)"
-trap 'rm -rf "$R21_T009_TMP" "$R21_T010_TMP"' EXIT
+R21_T010_TMP="$(mktemp -d)"
+R21_T008_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T008_TMP" "$R21_T009_TMP" "$R21_T010_TMP"' EXIT
 mkdir -p "$R21_T009_TMP/repo" "$R21_T009_TMP/outside"
 (
   cd "$R21_T009_TMP/repo"
@@ -280,7 +284,6 @@ if (cd "$R21_T009_TMP/outside" && "$wyag" log > /dev/null 2>&1); then
 fi
 
 step "R21-T010 focused object_read regression check"
-R21_T010_TMP="$(mktemp -d)"
 mkdir -p "$R21_T010_TMP/repo"
 (
   cd "$R21_T010_TMP/repo"
@@ -316,3 +319,10 @@ print(sha)
   fi
   echo "$err_out" | grep -q "bad length"
 )
+
+step "R21-T008 focused status check"
+(cd "$R21_T008_TMP" && git init -q && git config user.name "Test" && git config user.email "test@example.com" && printf "alpha\n" > notes.txt && git add notes.txt && git commit -q -m "init" && printf "beta\n" >> notes.txt && "$REPO_DIR/wyag" status >/dev/null)
+if (cd "$R21_T008_TMP/.." && "$REPO_DIR/wyag" status >/dev/null 2>&1); then
+  echo "Expected wyag status outside repo to fail" >&2
+  exit 1
+fi
