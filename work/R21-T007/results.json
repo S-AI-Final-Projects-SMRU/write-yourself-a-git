@@ -1,0 +1,52 @@
+{
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "notes_txt": "alpha\\nstaged update\\n (staged)",
+    "spaced_file": "spaced status.txt (unstaged)",
+    "status_args": [
+      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "status"
+    ],
+    "outside_repo_args": [
+      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "status"
+    ]
+  },
+  "expected": {
+    "status_returncode": 0,
+    "preserves_spaced_path": "spaced status.txt",
+    "state_unchanged": true,
+    "outside_repo_nonzero": true
+  },
+  "actual": {
+    "before_head": "69531f0127e7c153122b967b493b837c42d7785a",
+    "before_index": "100644 ac165d96d32ac56d04f9e2f9c46d41992cd0a682 0\tnotes.txt\n100644 456dbfd2071c5bb837d18e9777e5673f11cfe919 0\tspaced status.txt\n",
+    "git_status_short": "M  notes.txt\n M \"spaced status.txt\"\n",
+    "wyag_status": {
+      "cmd": [
+        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "status"
+      ],
+      "returncode": 0,
+      "stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced status.txt\n\nUntracked files:\n",
+      "stderr": ""
+    },
+    "after_head": "69531f0127e7c153122b967b493b837c42d7785a",
+    "after_index": "100644 ac165d96d32ac56d04f9e2f9c46d41992cd0a682 0\tnotes.txt\n100644 456dbfd2071c5bb837d18e9777e5673f11cfe919 0\tspaced status.txt\n",
+    "outside_repo_check": {
+      "cmd": [
+        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "status"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+    }
+  },
+  "failures": []
+}
