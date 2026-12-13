@@ -844,6 +844,15 @@ it matches.
 When all is done, we just call the correct constructor for that
 object's format.
 
+Regression note (=object_read=): =object_read= returns =None= when a loose
+object file is absent inside its prefix directory
+(=not os.path.isfile(path)=), validates that the declared header size
+matches the decompressed payload length (=size != len(raw)-y-1=), and
+rejects unknown object types. Inverting or removing the length check
+would either reject valid Git objects or accept corrupt/truncated
+payloads; =wyag-tests.sh= includes a focused regression check verifying
+both valid object reads and malformed-length rejection.
+
 #+BEGIN_SRC python :tangle libwyag.py
   def object_read(repo, sha):
       """Read object sha from Git repository repo.  Return a
@@ -861,7 +870,7 @@ object's format.
           x = raw.find(b' ')
           fmt = raw[0:x]
 
-          # Read and validate object size
+          # Read and validate object size against remaining payload bytes
           y = raw.find(b'\x00', x)
           size = int(raw[x:y].decode("ascii"))
           if size != len(raw)-y-1:
@@ -1316,6 +1325,13 @@ dead, lookup "graphviz online" in your favorite search engine)
                      nargs="?",
                      help="Commit to start at.")
 #+END_SRC
+
+Focused check note (=cmd_log=): =wyag log [commit]= prints a Graphviz
+commit graph starting at =args.commit= (default =HEAD=) without modifying
+refs or the index, is unaffected by staged or unstaged edits, and exits
+non-zero outside a repository (=No git directory.=) or on an unknown
+commit reference (=No such reference ...=). Covered by the focused
+=cmd_log= check in =wyag-tests.sh=.
 
 #+BEGIN_SRC python :tangle libwyag.py
   def cmd_log(args):
@@ -3265,6 +3281,13 @@ And the command itself:
 
 *** Finding changes between index and worktree
 
+Failing invocations (=cmd_status_index_worktree=): running outside a Git
+repository or against missing/invalid repository state fails with a
+non-zero exit code, and opening a symlink to a directory in the worktree
+can fail on file read (@FIXME in source).
+
+Diagnostic note (=cmd_status_index_worktree=): =wyag status= fails with a non-zero exit code outside a repository because =repo_find()= cannot locate a repository root, and it fails when reading an indexed path that has been replaced by a symlink to a directory because =open(full_path, "rb")= cannot read a directory as a file stream. Corrected invocation: =cd /path/to/repo && wyag status= succeeds (exit 0) and reports index/worktree changes without altering repository state.
+
 #+begin_src python :tangle libwyag.py
   def cmd_status_index_worktree(repo, index):
       print("Changes not staged for commit:")
@@ -3789,6 +3812,17 @@ We make a tree from that last key (with the =README= blob and the
 =assets= subtree), it hashes to
 =9352e52ff58fa9bf5a750f090af64c09fa6a3d93=.  That's our return value:
 the tree whose contents are the same as the index's.
+
+Code note (=tree_from_index=): =tree_from_index(repo, index)= groups
+=index.entries= by =os.path.dirname(entry.name)= (building parent keys
+up to =""=), sorts directory keys by descending length so child subtrees
+are serialized with =object_write(tree, repo)= before their parent adds
+=(os.path.basename(path), sha)=, and builds =GitTreeLeaf= entries using
+=os.path.basename(entry.name)= directly as raw strings without shell
+word-splitting or wildcard expansion. Invoked by =cmd_commit=, it
+returns the root tree SHA-1 matching =git write-tree= while leaving the
+index and worktree unchanged; outside a repository, =repo_find()= raises
+=Exception("No git directory.")=.
 
 Here's the actual function:
 
