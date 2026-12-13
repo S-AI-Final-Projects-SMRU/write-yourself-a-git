@@ -1,0 +1,57 @@
+{
+  "cases_run": 4,
+  "expected_cases": 4,
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "fixture": "notes.txt ('alpha\\n'), 'spaced file.txt', one staged change, one unstaged change",
+    "tree_sha": "160eaa86f09fdd8e048978cae621b2ea48638629",
+    "non_recursive_args": [
+      "./wyag",
+      "ls-tree",
+      "160eaa86f09fdd8e048978cae621b2ea48638629"
+    ],
+    "recursive_args": [
+      "./wyag",
+      "ls-tree",
+      "-r",
+      "160eaa86f09fdd8e048978cae621b2ea48638629"
+    ],
+    "missing_tree_args": [
+      "./wyag",
+      "ls-tree"
+    ],
+    "invalid_tree_args": [
+      "./wyag",
+      "ls-tree",
+      "0000000000000000000000000000000000000000"
+    ]
+  },
+  "expected": {
+    "native_tests_returncode": 0,
+    "non_recursive_returncode": 0,
+    "recursive_returncode": 0,
+    "git_non_recursive_stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "git_recursive_stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "missing_tree_returncode": 2,
+    "missing_tree_contains_usage": true,
+    "invalid_tree_nonzero": true,
+    "invalid_tree_no_traceback": true
+  },
+  "actual": {
+    "native_tests_returncode": 0,
+    "wyag_non_recursive_returncode": 0,
+    "wyag_non_recursive_stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "wyag_recursive_returncode": 0,
+    "wyag_recursive_stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "missing_tree_returncode": 2,
+    "missing_tree_stderr": "usage: wyag ls-tree [-h] [-r] tree\nwyag ls-tree: error: the following arguments are required: tree\n",
+    "invalid_tree_returncode": 1,
+    "invalid_tree_stderr": "fatal: not a valid tree object: 0000000000000000000000000000000000000000 (No such reference 0000000000000000000000000000000000000000.)\n"
+  },
+  "failures": []
+}
