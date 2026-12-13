@@ -246,6 +246,214 @@ EOF
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
 )
 
+step "add"
+cd left
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+"$wyag" add notes.txt > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+"$wyag" add "spaced file.txt" > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+git ls-files --stage > ../file1
+
+set +e
+"$wyag" add does-not-exist.txt > /dev/null 2>&1
+rc_missing=$?
+"$wyag" add /tmp/wyag-tests-outside-nonexistent.txt > /dev/null 2>&1
+rc_outside=$?
+set -e
+test "$rc_missing" -ne 0
+test "$rc_outside" -ne 0
+
+cd ../right
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt
+git add "spaced file.txt"
+git ls-files --stage > ../file2
+cd ..
+cmp file1 file2
+
+
+step "ls-tree-boundary"
+cd left
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt "spaced file.txt"
+git commit --no-gpg-sign -m "fixture commit" > /dev/null
+# One staged change (notes.txt) and one unstaged change (spaced file.txt)
+printf 'alpha\nstaged\n' > notes.txt
+printf 'beta\nunstaged\n' > "spaced file.txt"
+git add notes.txt
+tree_hash=$(git write-tree)
+"$wyag" ls-tree "$tree_hash" > ../file1
+"$wyag" ls-tree -r "$tree_hash" >> ../file1
+
+set +e
+"$wyag" ls-tree > /dev/null 2> ../err_missing
+rc_missing=$?
+"$wyag" ls-tree 0000000000000000000000000000000000000000 > /dev/null 2> ../err_invalid
+rc_invalid=$?
+set -e
+test "$rc_missing" -eq 2
+grep -q "usage:" ../err_missing
+test "$rc_invalid" -ne 0
+! grep -q "Traceback (most recent call last):" ../err_invalid
+
+cd ../right
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt "spaced file.txt"
+git commit --no-gpg-sign -m "fixture commit" > /dev/null
+printf 'alpha\nstaged\n' > notes.txt
+printf 'beta\nunstaged\n' > "spaced file.txt"
+git add notes.txt
+ref_tree=$(git write-tree)
+git ls-tree "$ref_tree" > ../file2
+git ls-tree -r "$ref_tree" >> ../file2
+cd ..
+cmp file1 file2
+
+
+
+step "show-ref-multi"
+R21_T003_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T003_TMP"' EXIT
+mkdir -p "$R21_T003_TMP/repo" "$R21_T003_TMP/outside"
+(
+  cd "$R21_T003_TMP/repo"
+  git init -q
+  git config user.name "wyag-tests.sh"
+  git config user.email "wyag@example.com"
+  printf 'alpha\n' > notes.txt
+  printf 'beta\n' > "spaced file.txt"
+  git add notes.txt "spaced file.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "base commit"
+  git checkout -q -b feature-branch
+  printf 'alpha\nstaged\n' > notes.txt
+  git add notes.txt
+  printf 'beta\nunstaged\n' > "spaced file.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:04 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:04 +0100" \
+  git commit --no-gpg-sign -q -m "feature commit"
+  git tag v1.0
+  "$wyag" show-ref | LC_ALL=C sort > "$R21_T003_TMP/file1"
+  git show-ref | LC_ALL=C sort > "$R21_T003_TMP/file2"
+  cmp "$R21_T003_TMP/file1" "$R21_T003_TMP/file2"
+)
+set +e
+(cd "$R21_T003_TMP/outside" && "$wyag" show-ref > /dev/null 2> "$R21_T003_TMP/outside.err")
+rc_outside=$?
+set -e
+test "$rc_outside" -ne 0
+grep -qiE "no git directory|not a git repository|repository" "$R21_T003_TMP/outside.err"
+
+
+
+step "tree-to-dict-isolated"
+R21_T005_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T005_TMP"' EXIT
+mkdir -p "$R21_T005_TMP/fake_home" "$R21_T005_TMP/repo" "$R21_T005_TMP/stub_bin"
+cat > "$R21_T005_TMP/stub_bin/stub_dep" <<'EOF'
+#!/bin/sh
+echo "stub-dep-invoked:$1"
+EOF
+chmod +x "$R21_T005_TMP/stub_bin/stub_dep"
+(
+  export HOME="$R21_T005_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  cd "$R21_T005_TMP/repo"
+  git init -q
+  git config --local user.name "Isolated Tester"
+  git config --local user.email "isolated@example.com"
+  printf 'alpha\n' > notes.txt
+  printf 'space file v1\n' > "spaced notes.txt"
+  git add notes.txt "spaced notes.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "base commit"
+  printf 'alpha\nstaged change\n' > notes.txt
+  git add notes.txt
+  printf 'space file unstaged edit\n' > "spaced notes.txt"
+
+  # Exercise stub command on PATH, then verify missing dependency when removed from PATH
+  PY_DIR="$(dirname "$(command -v python3)")"
+  PATH="$R21_T005_TMP/stub_bin:$PATH" stub_dep probe | grep -q "^stub-dep-invoked:probe$"
+  set +e
+  PATH="$PY_DIR:/usr/bin:/bin" stub_dep probe > /dev/null 2>&1
+  rc_missing_dep=$?
+  set -e
+  test "$rc_missing_dep" -ne 0
+
+  # Put a failing fake git on PATH to verify wyag status (and tree_to_dict) needs no external git
+  cat > "$R21_T005_TMP/stub_bin/git" <<'EOF'
+#!/bin/sh
+echo "fake git should not be called by wyag" >&2
+exit 42
+EOF
+  chmod +x "$R21_T005_TMP/stub_bin/git"
+  PATH="$R21_T005_TMP/stub_bin:$PY_DIR:/usr/bin:/bin" "$wyag" status > "$R21_T005_TMP/wyag_status"
+  grep -q "  modified: notes.txt" "$R21_T005_TMP/wyag_status"
+  grep -q "  modified: spaced notes.txt" "$R21_T005_TMP/wyag_status"
+  git status --short > "$R21_T005_TMP/git_status"
+  grep -q '^M  notes.txt$' "$R21_T005_TMP/git_status"
+  grep -q '^ M "spaced notes.txt"$' "$R21_T005_TMP/git_status"
+  "$wyag" ls-tree HEAD > "$R21_T005_TMP/wyag_lstree"
+  git ls-tree HEAD > "$R21_T005_TMP/git_lstree"
+  cmp "$R21_T005_TMP/wyag_lstree" "$R21_T005_TMP/git_lstree"
+)
+
+
+
+step "init-characterization"
+R21_T006_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T006_TMP"' EXIT
+mkdir -p "$R21_T006_TMP/wyag_fresh" "$R21_T006_TMP/git_fresh" "$R21_T006_TMP/nonempty_dir"
+(
+  export HOME="$R21_T006_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  mkdir -p "$HOME"
+
+  "$wyag" init "$R21_T006_TMP/wyag_fresh"
+  git init -q -b master "$R21_T006_TMP/git_fresh"
+
+  # Compare HEAD content and required .git directories/files with git init
+  cmp "$R21_T006_TMP/wyag_fresh/.git/HEAD" "$R21_T006_TMP/git_fresh/.git/HEAD"
+  for sub in objects refs/heads refs/tags; do
+    test -d "$R21_T006_TMP/wyag_fresh/.git/$sub"
+    test -d "$R21_T006_TMP/git_fresh/.git/$sub"
+  done
+  for f in HEAD config description; do
+    test -f "$R21_T006_TMP/wyag_fresh/.git/$f"
+    test -f "$R21_T006_TMP/git_fresh/.git/$f"
+  done
+
+  # Initialize on a non-empty worktree without .git: succeeds and preserves existing files
+  printf 'alpha\n' > "$R21_T006_TMP/nonempty_dir/notes.txt"
+  printf 'space\n' > "$R21_T006_TMP/nonempty_dir/spaced init note.txt"
+  "$wyag" init "$R21_T006_TMP/nonempty_dir"
+  test -f "$R21_T006_TMP/nonempty_dir/.git/HEAD"
+  grep -q "^alpha$" "$R21_T006_TMP/nonempty_dir/notes.txt"
+
+  # Re-initializing a non-empty .git directory fails with expected message
+  set +e
+  reinit_err="$("$wyag" init "$R21_T006_TMP/nonempty_dir" 2>&1)"
+  rc_reinit=$?
+  file_err="$("$wyag" init "$R21_T006_TMP/nonempty_dir/notes.txt" 2>&1)"
+  rc_file=$?
+  set -e
+  test "$rc_reinit" -ne 0
+  echo "$reinit_err" | grep -q "is not empty!"
+  test "$rc_file" -ne 0
+  echo "$file_err" | grep -q "is not a directory!"
+)
+
+
+
 step "cmd-status-usage-example"
 R21_T007_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T007_TMP"' EXIT
@@ -301,6 +509,7 @@ rc_outside=$?
 set -e
 test "$rc_outside" -ne 0
 grep -q "No git directory." "$R21_T007_TMP/outside.err"
+
 
 
 step THIS WAS A TRIUMPH

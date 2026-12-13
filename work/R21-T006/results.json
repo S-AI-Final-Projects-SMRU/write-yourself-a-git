@@ -1,0 +1,92 @@
+{
+  "cases_run": 5,
+  "assertions_run": 13,
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "init_target": "<TMP>/wyag_fresh_repo",
+    "nonempty_target": "<TMP>/nonempty_worktree",
+    "notes_txt": "alpha\\nstaged note\\n (staged)",
+    "spaced_file": "spaced init note.txt (unstaged)",
+    "init_args": [
+      "./wyag",
+      "init",
+      "<TMP>/wyag_fresh_repo"
+    ],
+    "reinit_args": [
+      "./wyag",
+      "init",
+      "<TMP>/nonempty_worktree"
+    ],
+    "bad_file_args": [
+      "./wyag",
+      "init",
+      "<TMP>/not_a_directory.txt"
+    ]
+  },
+  "expected": {
+    "native_make_test_returncode": 0,
+    "init_returncode": 0,
+    "head_matches_git_init": true,
+    "nonempty_worktree_init_returncode": 0,
+    "reinit_nonzero": true,
+    "reinit_error": "is not empty!",
+    "bad_file_nonzero": true,
+    "bad_file_error": "is not a directory!",
+    "tracked_repo_unchanged": true
+  },
+  "actual": {
+    "native_make_test_returncode": 0,
+    "before_head": "273b19a37dd34fdb80a584707c9144464e31d939",
+    "before_index": "100644 986a8174bc72eeeaf47fdee8a28e751fd01e343f 0\tnotes.txt\n100644 38ce20552bb532286d9303292d9dc673c7f49547 0\tspaced init note.txt\n",
+    "wyag_init": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/wyag_fresh_repo"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "wyag_head": "ref: refs/heads/master\n",
+    "git_head": "ref: refs/heads/master\n",
+    "nonempty_init": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/nonempty_worktree"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "reinit_fail": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/nonempty_worktree"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 58, in main\n    case \"init\"         : cmd_init(args)\n                          ~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 178, in cmd_init\n    repo_create(args.path)\n    ~~~~~~~~~~~^^^^^^^^^^^\n  File \"./libwyag.py\", line 138, in repo_create\n    raise Exception(f\"{path} is not empty!\")\nException: <TMP>/nonempty_worktree is not empty!\n"
+    },
+    "file_fail": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/not_a_directory.txt"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 58, in main\n    case \"init\"         : cmd_init(args)\n                          ~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 178, in cmd_init\n    repo_create(args.path)\n    ~~~~~~~~~~~^^^^^^^^^^^\n  File \"./libwyag.py\", line 136, in repo_create\n    raise Exception(f\"{path} is not a directory!\")\nException: <TMP>/not_a_directory.txt is not a directory!\n"
+    },
+    "after_head": "273b19a37dd34fdb80a584707c9144464e31d939",
+    "after_index": "100644 986a8174bc72eeeaf47fdee8a28e751fd01e343f 0\tnotes.txt\n100644 38ce20552bb532286d9303292d9dc673c7f49547 0\tspaced init note.txt\n"
+  },
+  "failures": []
+}
