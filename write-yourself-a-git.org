@@ -1909,6 +1909,10 @@ the contents of a tree, recursively with the =-r= flag.  In recursive
 mode, it doesn't show subtrees, just final objects with their full
 paths.
 
+Argument boundary contract (=cmd_ls_tree=): requires a =tree= argument
+(with optional =-r= to recurse into sub-trees). Passing no =tree= argument
+or an invalid/nonexistent tree reference fails with a non-zero exit code.
+
 #+NAME: cmd-ls-tree
 #+BEGIN_SRC python :tangle libwyag.py
   argsp = argsubparsers.add_parser("ls-tree", help="Pretty-print a tree object.")
@@ -1922,7 +1926,11 @@ paths.
 
   def cmd_ls_tree(args):
       repo = repo_find()
-      ls_tree(repo, args.tree, args.recursive)
+      try:
+          ls_tree(repo, args.tree, args.recursive)
+      except Exception as exc:
+          sys.stderr.write(f"fatal: not a valid tree object: {args.tree} ({exc})\n")
+          sys.exit(1)
 
   def ls_tree(repo, ref, recursive=None, prefix=""):
       sha = object_find(repo, ref, fmt=b"tree")
@@ -2123,6 +2131,18 @@ stupid recursive function to collect refs and return them as a dict:
 
       return ret
 #+END_SRC
+
+State-transition contract (=cmd_show_ref=): =cmd_show_ref= locates the
+repository via =repo_find()=, collects references recursively under
+=.git/refs/= with =ref_list()= (sorting directory entries so output is
+deterministic across multiple branches and tags), and prints each
+=<sha> refs/<refname>= line via =show_ref()=. It is strictly read-only:
+it does not create, update, or delete references, modify the index, or
+alter worktree files, and repository state (refs, staged entries, and
+working-tree files) remains identical before and after execution. When
+invoked outside a Git repository, =repo_find()= cannot locate a git
+directory and raises an error, causing =wyag show-ref= to exit with a
+non-zero status and an error message rather than listing references.
 
 And, as usual, a subparser, a bridge, and a (recursive) worker function:
 
@@ -3581,6 +3601,11 @@ already know.  Staging a file to a three-steps operation:
  2. We then hash the file into a glob object,
  3. create its entry,
  4. And of course, finally write the modified index back.
+
+Command contract (=cmd_add=): accepts one or more file paths inside the
+repository worktree, stages matching file contents into the index on
+success, and fails with a non-zero status if a path is missing or
+outside the worktree.
 
 First, the interface.  Nothing surprising, =wyag add PATH ...= where
 PATH is one or more file(s) to stage.  The bridge is as boring as can be.
