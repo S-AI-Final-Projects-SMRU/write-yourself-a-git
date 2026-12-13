@@ -245,6 +245,7 @@ EOF
   git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
 )
+
 step "show-ref-multi"
 R21_T003_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T003_TMP"' EXIT
@@ -278,6 +279,7 @@ rc_outside=$?
 set -e
 test "$rc_outside" -ne 0
 grep -qiE "no git directory|not a git repository|repository" "$R21_T003_TMP/outside.err"
+
 
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
