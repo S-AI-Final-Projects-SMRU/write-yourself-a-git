@@ -244,6 +244,8 @@ EOF
   "$wyag" ls-tree -r "$wyag_tree" > "$R21_T004_TMP/wyag_lstree"
   git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
+)
+
 step "tree-to-dict-isolated"
 R21_T005_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T005_TMP"' EXIT
@@ -296,6 +298,7 @@ EOF
   git ls-tree HEAD > "$R21_T005_TMP/git_lstree"
   cmp "$R21_T005_TMP/wyag_lstree" "$R21_T005_TMP/git_lstree"
 )
+
 
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
