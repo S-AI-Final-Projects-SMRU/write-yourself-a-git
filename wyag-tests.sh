@@ -245,6 +245,7 @@ EOF
   git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
 )
+
 step "add"
 cd left
 printf 'alpha\n' > notes.txt
@@ -274,6 +275,7 @@ git add "spaced file.txt"
 git ls-files --stage > ../file2
 cd ..
 cmp file1 file2
+
 
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
