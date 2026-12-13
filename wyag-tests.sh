@@ -245,6 +245,7 @@ EOF
   git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
 )
+
 step "ls-tree-boundary"
 cd left
 printf 'alpha\n' > notes.txt
@@ -283,6 +284,7 @@ git ls-tree "$ref_tree" > ../file2
 git ls-tree -r "$ref_tree" >> ../file2
 cd ..
 cmp file1 file2
+
 
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
