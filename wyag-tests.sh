@@ -246,6 +246,78 @@ EOF
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
 )
 
+step "add"
+cd left
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+"$wyag" add notes.txt > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+"$wyag" add "spaced file.txt" > ../out1 2> ../err1
+test ! -s ../out1
+test ! -s ../err1
+git ls-files --stage > ../file1
+
+set +e
+"$wyag" add does-not-exist.txt > /dev/null 2>&1
+rc_missing=$?
+"$wyag" add /tmp/wyag-tests-outside-nonexistent.txt > /dev/null 2>&1
+rc_outside=$?
+set -e
+test "$rc_missing" -ne 0
+test "$rc_outside" -ne 0
+
+cd ../right
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt
+git add "spaced file.txt"
+git ls-files --stage > ../file2
+cd ..
+cmp file1 file2
+
+
+step "ls-tree-boundary"
+cd left
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt "spaced file.txt"
+git commit --no-gpg-sign -m "fixture commit" > /dev/null
+# One staged change (notes.txt) and one unstaged change (spaced file.txt)
+printf 'alpha\nstaged\n' > notes.txt
+printf 'beta\nunstaged\n' > "spaced file.txt"
+git add notes.txt
+tree_hash=$(git write-tree)
+"$wyag" ls-tree "$tree_hash" > ../file1
+"$wyag" ls-tree -r "$tree_hash" >> ../file1
+
+set +e
+"$wyag" ls-tree > /dev/null 2> ../err_missing
+rc_missing=$?
+"$wyag" ls-tree 0000000000000000000000000000000000000000 > /dev/null 2> ../err_invalid
+rc_invalid=$?
+set -e
+test "$rc_missing" -eq 2
+grep -q "usage:" ../err_missing
+test "$rc_invalid" -ne 0
+! grep -q "Traceback (most recent call last):" ../err_invalid
+
+cd ../right
+printf 'alpha\n' > notes.txt
+printf 'beta\n' > "spaced file.txt"
+git add notes.txt "spaced file.txt"
+git commit --no-gpg-sign -m "fixture commit" > /dev/null
+printf 'alpha\nstaged\n' > notes.txt
+printf 'beta\nunstaged\n' > "spaced file.txt"
+git add notes.txt
+ref_tree=$(git write-tree)
+git ls-tree "$ref_tree" > ../file2
+git ls-tree -r "$ref_tree" >> ../file2
+cd ..
+cmp file1 file2
+
+
+
 step "show-ref-multi"
 R21_T003_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T003_TMP"' EXIT
@@ -279,6 +351,7 @@ rc_outside=$?
 set -e
 test "$rc_outside" -ne 0
 grep -qiE "no git directory|not a git repository|repository" "$R21_T003_TMP/outside.err"
+
 
 
 step THIS WAS A TRIUMPH
