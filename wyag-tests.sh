@@ -244,6 +244,8 @@ EOF
   "$wyag" ls-tree -r "$wyag_tree" > "$R21_T004_TMP/wyag_lstree"
   git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
   cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
+)
+
 step "init-characterization"
 R21_T006_TMP="$(mktemp -d)"
 trap 'rm -rf "$R21_T006_TMP"' EXIT
@@ -286,6 +288,7 @@ mkdir -p "$R21_T006_TMP/wyag_fresh" "$R21_T006_TMP/git_fresh" "$R21_T006_TMP/non
   test "$rc_file" -ne 0
   echo "$file_err" | grep -q "is not a directory!"
 )
+
 
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
